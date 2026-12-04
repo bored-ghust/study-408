@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>总结 · 408 数据结构</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fbfaf8">
+</head>
+<body>
+<header>
+  <h1>总结 <small>每章必背 + 本章易错点，考前只看这一页</small></h1>
+  <div class="tip" id="sum"></div>
+  <div class="tools">
+    <button id="allOpen">全部展开</button>
+    <button id="allClose">全部收起</button>
+    <a class="btn" href="index.html">回目录</a>
+  </div>
+</header>
+<main>
+  <div id="list"></div>
+</main>
+<footer id="foot"></footer>
+<script type="module">
+import { loadData, esc, footer, blockHTML } from './app.js';
+import { store, LABEL } from './store.js';
+
+const data = await loadData();
+document.getElementById('foot').innerHTML = footer(data);
+
+let must = 0, wrong = 0;
+for (const c of data.chapters) {
+  for (const s of c.sections) {
+    if (s.star !== '★') continue;
+    must += s.points.length;
+  }
+}
+document.getElementById('sum').textContent = `8 章 · 必背 ${must} 条`;
+
+const html = data.chapters.map((c) => {
+  const errs = c.sections.filter((s) => s.title.includes('易错'));
+  const star = c.sections.filter((s) => s.star === '★');
+  const errBody = errs.map((s) => (s.blocks || []).map(blockHTML).join('') + (s.points || []).map((p) => `<div class="leaf"><div class="txt">${esc(p.text)}</div></div>`).join('')).join('');
+  const starItems = star.flatMap((s) => s.points.map((p) => {
+    const st = store.get(p.id);
+    const cls = st === 2 ? 'solid' : st === 1 ? 'shaky' : '';
+    return `<div class="leaf sum-li ${cls}" data-pid="${p.id}"><div class="txt">${esc(p.text)}<span class="src">${esc(s.title)}</span></div><div class="acts"><button class="st" data-pid="${p.id}">${LABEL[st] || '没底'}</button></div></div>`;
+  })).join('');
+  return `<details open class="sum-card">
+    <summary><span class="sum-t">${esc(c.title)}</span><span class="sum-c">必背 ${star.reduce((n, s) => n + s.points.length, 0)} 条 · 易错 ${errs.length ? '' : '—'}</span></summary>
+    ${starItems ? `<h3 class="sum-h">必背</h3>${starItems}` : ''}
+    ${errBody ? `<h3 class="sum-h">易错点</h3><div class="sum-err">${errBody}</div>` : ''}
+  </details>`;
+}).join('');
+
+const list = document.getElementById('list');
+list.innerHTML = html;
+
+list.addEventListener('click', (e) => {
+  const b = e.target.closest('.st');
+  if (!b) return;
+  e.preventDefault();
+  const id = b.dataset.pid;
+  const next = store.cycle(id);
+  b.textContent = LABEL[next];
+  b.closest('.sum-li').className = 'leaf sum-li ' + (next === 2 ? 'solid' : next === 1 ? 'shaky' : '');
+});
+
+document.getElementById('allOpen').onclick = () => list.querySelectorAll('details').forEach((d) => (d.open = true));
+document.getElementById('allClose').onclick = () => list.querySelectorAll('details').forEach((d) => (d.open = false));
+</script>
+</body>
+</html>
