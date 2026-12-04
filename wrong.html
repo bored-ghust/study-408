@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>错题本 · 408 数据结构</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fbfaf8">
+</head>
+<body>
+<header>
+  <h1>错题本 <small>没底的、含糊的、写过错的</small></h1>
+  <div class="tip" id="sum"></div>
+</header>
+<main>
+  <div id="list"></div>
+</main>
+<footer id="foot"></footer>
+<script type="module">
+import { loadData, esc, footer, bindLeafClicks } from './app.js';
+import { store, LABEL } from './store.js';
+
+const data = await loadData();
+document.getElementById('foot').innerHTML = footer(data);
+
+const list = document.getElementById('list');
+
+function rows() {
+  const out = [];
+  for (const c of data.chapters) {
+    for (const s of c.sections) {
+      for (const p of s.points) {
+        const st = store.get(p.id);
+        const w = store.wrongOf(p.id);
+        if (st > 0 || w) out.push({ p, c, s, st, w });
+      }
+    }
+  }
+  return out;
+}
+
+function render() {
+  const r = rows();
+  const shaky = r.filter((x) => x.st === 1).length;
+  const wrong = r.filter((x) => x.w).length;
+  document.getElementById('sum').textContent =
+    `要再过一遍的 ${r.length} 条（含糊 ${shaky} · 写了错句 ${wrong}），按章节排`;
+
+  if (!r.length) {
+    list.innerHTML = `<div class="tip">还没有标记。去章节里点「没底／含糊」，或者按 ✎ 记一句错在哪，这里就会攒起来。</div>`;
+    return;
+  }
+  let html = '', cur = '';
+  for (const x of r) {
+    if (x.c.title !== cur) { cur = x.c.title; html += `<h3 style="margin:18px 0 6px;color:var(--accent)">${esc(cur)}</h3>`; }
+    const st = `<span class="st s${x.st}">${LABEL[x.st]}</span>`;
+    const w = x.w ? `<span class="note">错在：${esc(x.w)}</span>` : '';
+    html += `<div class="leaf" id="p-${x.p.id}" style="border-left-color:var(--warn)">
+      <span class="txt">${esc(x.p.text)}${w}
+        <span class="pill" style="margin-left:6px">${esc(x.s.title)}</span></span>
+      <span class="acts">${st}<button class="icon" data-wrong="${x.p.id}">✎</button></span></div>`;
+  }
+  list.innerHTML = html;
+}
+
+render();
+bindLeafClicks(list, render);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

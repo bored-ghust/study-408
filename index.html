@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>408 数据结构 · 复习本</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fbfaf8">
+</head>
+<body>
+<header>
+  <h1>408 数据结构 · 复习本 <small id="sub">按第 17 讲梳理的框架</small></h1>
+  <div class="bar">
+    <input type="search" id="q" placeholder="搜关键词：判满 / next / WPL / 哈夫曼">
+  </div>
+  <div class="tip" id="sum">正在读数据…</div>
+</header>
+<main>
+  <div id="cards" class="chapters"></div>
+  <div id="hits"></div>
+  <div id="tools"></div>
+</main>
+<footer id="foot"></footer>
+<script type="module">
+import { loadData, allPoints, chapterStats, esc, footer, exportImportBar,
+         bindExportImport } from './app.js';
+
+const data = await loadData();
+const q0 = new URLSearchParams(location.search).get('q') || '';
+document.getElementById('foot').innerHTML = footer(data);
+
+function renderCards() {
+  const box = document.getElementById('cards');
+  let total = 0, solid = 0, shaky = 0;
+  box.innerHTML = data.chapters.map((c) => {
+    const s = chapterStats(c);
+    total += s.total; solid += s.solid; shaky += s.shaky;
+    const pct = s.total ? Math.round(s.solid / s.total * 100) : 0;
+    return `<a class="card" href="chapter.html?id=${c.id}">
+      <h3>${esc(c.title)}</h3>
+      <div class="meta">${c.sections.length} 节 · ${s.total} 条</div>
+      <div class="prog"><i style="width:${pct}%"></i></div>
+      <div class="meta">稳了 ${s.solid}${s.shaky ? ' · 含糊 ' + s.shaky : ''} · ${pct}%</div>
+    </a>`;
+  }).join('');
+  document.getElementById('sum').innerHTML =
+    `共 ${total} 条 · 稳了 ${solid} · 含糊 ${shaky} · 没底 ${total - solid - shaky}`;
+}
+
+function renderHits(q) {
+  const box = document.getElementById('hits');
+  if (!q) { box.innerHTML = ''; return; }
+  const hits = allPoints(data).filter((p) => p.text.toLowerCase().includes(q.toLowerCase())).slice(0, 30);
+  if (!hits.length) { box.innerHTML = `<div class="hit">没搜到「${esc(q)}」</div>`; return; }
+  box.innerHTML = `<div class="tip">搜到 ${hits.length} 条${hits.length === 30 ? '（只显示前 30）' : ''}</div>` +
+    hits.map((p) => `<div class="hit"><b>${esc(p.ch.title)} · ${esc(p.sec.title)}</b><br>
+      <a href="chapter.html?id=${p.ch.id}&q=${encodeURIComponent(q)}#p-${p.id}">${esc(p.text)}</a></div>`).join('');
+}
+
+document.getElementById('q').addEventListener('input', (e) => {
+  const q = e.target.value.trim();
+  document.getElementById('cards').classList.toggle('hidden', !!q);
+  renderHits(q);
+});
+
+document.getElementById('tools').innerHTML = exportImportBar();
+bindExportImport(document.getElementById('tools'), () => location.reload());
+
+renderCards();
+if (q0) { document.getElementById('q').value = q0; document.getElementById('cards').classList.add('hidden'); renderHits(q0); }
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

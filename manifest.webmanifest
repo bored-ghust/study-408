@@ -1,0 +1,9 @@
+{
+  "name": "408 数据结构 · 复习本",
+  "short_name": "复习本",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fbfaf8",
+  "theme_color": "#fbfaf8",
+  "icons": []
+}

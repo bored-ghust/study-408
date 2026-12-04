@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复习本 · 章节</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fbfaf8">
+</head>
+<body>
+<header>
+  <h1 id="title">章节</h1>
+  <div class="bar">
+    <input type="search" id="q" placeholder="在本章里搜">
+    <button id="openAll">全展开</button>
+    <button id="closeAll">全收起</button>
+  </div>
+  <div class="tip" id="sum"></div>
+</header>
+<main>
+  <div id="tree"></div>
+  <div id="tools"></div>
+  <div class="bar" style="margin-top:18px">
+    <a id="prev" href="index.html">← 上一章</a>
+    <span style="flex:1"></span>
+    <a id="next" href="index.html">下一章 →</a>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script type="module">
+import { loadData, chapterTree, chapterStats, esc, footer, exportImportBar, bindExportImport,
+         bindLeafClicks } from './app.js';
+
+const data = await loadData();
+const id = Number(new URLSearchParams(location.search).get('id') || 1);
+const q0 = new URLSearchParams(location.search).get('q') || '';
+const ch = data.chapters.find((c) => c.id === id) || data.chapters[0];
+
+document.title = ch.title + ' · 408 复习本';
+document.getElementById('title').innerHTML = esc(ch.title) + ' <small>第 ' + ch.id + ' 章</small>';
+document.getElementById('foot').innerHTML = footer(data);
+
+const tree = document.getElementById('tree');
+
+function render(q) {
+  tree.innerHTML = chapterTree(ch, q);
+  const s = chapterStats(ch);
+  document.getElementById('sum').textContent =
+    `${s.total} 条 · 稳了 ${s.solid} · 含糊 ${s.shaky} · 没底 ${s.total - s.solid - s.shaky}`;
+}
+
+render(q0);
+if (q0) document.getElementById('q').value = q0;
+
+document.getElementById('q').addEventListener('input', (e) => {
+  const q = e.target.value.trim();
+  history.replaceState(null, '', `?id=${ch.id}${q ? '&q=' + encodeURIComponent(q) : ''}`);
+  render(q);
+});
+document.getElementById('openAll').onclick = () => tree.querySelectorAll('details').forEach((d) => d.open = true);
+document.getElementById('closeAll').onclick = () => {
+  tree.querySelectorAll('details.lv2').forEach((d) => d.open = false);
+  tree.querySelectorAll('details.lv1').forEach((d) => d.open = true);
+};
+
+bindLeafClicks(tree, () => {
+  const s = chapterStats(ch);
+  document.getElementById('sum').textContent =
+    `${s.total} 条 · 稳了 ${s.solid} · 含糊 ${s.shaky} · 没底 ${s.total - s.solid - s.shaky}`;
+});
+
+const idx = data.chapters.findIndex((c) => c.id === ch.id);
+const prev = data.chapters[idx - 1], next = data.chapters[idx + 1];
+if (prev) { const a = document.getElementById('prev'); a.href = 'chapter.html?id=' + prev.id; a.textContent = '← ' + prev.title; }
+if (next) { const a = document.getElementById('next'); a.href = 'chapter.html?id=' + next.id; a.textContent = next.title + ' →'; }
+
+document.getElementById('tools').innerHTML = exportImportBar();
+bindExportImport(document.getElementById('tools'), () => location.reload());
+
+if (location.hash.startsWith('#p-')) {
+  const el = document.querySelector(location.hash);
+  if (el) { el.scrollIntoView({ block: 'center' }); el.style.background = '#fff6dd'; }
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

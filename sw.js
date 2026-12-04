@@ -1,0 +1,27 @@
+// 离线缓存：先把壳装好，之后断网也能翻。
+const CACHE = 'study408-v0.1.0';
+const FILES = ['./', './index.html', './chapter.html', './wrong.html',
+  './style.css', './app.js', './store.js', './data.json', './manifest.webmanifest'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// 网络优先、失败回落缓存：新内容改了立刻能看见，断网也不白屏。
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  e.respondWith(
+    fetch(e.request).then((r) => {
+      const copy = r.clone();
+      caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+      return r;
+    }).catch(() => caches.match(e.request).then((m) => m || caches.match('./index.html')))
+  );
+});
