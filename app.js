@@ -51,19 +51,20 @@ function wrongNote(id) {
 }
 
 export function leafHTML(p, q) {
-  return `<div class="leaf" id="p-${p.id}">
-    <span class="txt">${markText(p.text, q)}${wrongNote(p.id)}</span>
+  const inner = `<span class="txt">${markText(p.text, q)}${wrongNote(p.id)}</span>
     <span class="acts">
       ${stateBtn(p.id)}
       <button class="icon" data-wrong="${p.id}" title="记一句错在哪">✎</button>
-    </span>
-  </div>`;
+    </span>`;
+  if (!p.detail) return `<div class="leaf" id="p-${p.id}">${inner}</div>`;
+  return `<details class="leaf leaf-d" id="p-${p.id}"><summary>${inner}</summary><div class="leaf-ex">${esc(p.detail)}</div></details>`;
 }
 
 export function bindLeafClicks(root, onChange) {
   root.addEventListener('click', (e) => {
     const st = e.target.closest('.st');
     if (st) {
+      e.preventDefault();
       const id = st.dataset.id;
       const v = store.cycle(id);
       st.className = 'st s' + v;
@@ -73,6 +74,7 @@ export function bindLeafClicks(root, onChange) {
     }
     const wr = e.target.closest('[data-wrong]');
     if (wr) {
+      e.preventDefault();
       const id = wr.dataset.wrong;
       const cur = store.wrongOf(id);
       const t = prompt('这条错在哪？（留空就清掉）', cur);
@@ -98,17 +100,18 @@ export function blockHTML(b) {
 }
 
 function secHTML(s, q) {
-  const pts = s.points.filter((p) => !q || p.text.toLowerCase().includes(q.toLowerCase()));
+  const pts = s.points.filter((p) => !q || p.text.toLowerCase().includes(q.toLowerCase()) || (p.detail || '').toLowerCase().includes(q.toLowerCase()));
   const star = s.star ? `<span class="star s-${s.star}">${s.star} ${STAR_TXT[s.star] || ''}</span>` : '';
   const note = s.note ? `<span class="sec-note">${esc(s.note)}</span>` : '';
   const body = (s.blocks || []).map(blockHTML).join('');
-  const ex = body ? `<details class="explain"><summary>讲解 · ${(s.blocks || []).length} 段</summary>${body}</details>` : '';
+  const sup = body ? `<details class="explain sup"><summary>本节补充 · 表格与易错点</summary>${body}</details>` : '';
+  const cnt = pts.length ? `<span class="sec-cnt">${pts.length} 条</span>` : '';
   if (q && !pts.length && !body.toLowerCase().includes(q.toLowerCase())) return '';
   const list = pts.length ? pts.map((p) => leafHTML(p, q)).join('') : '';
   return `<div class="sec">
-    <div class="sec-head"><span class="sec-t">${esc(s.title)}</span>${star}${note}</div>
-    ${ex}
+    <div class="sec-head"><span class="sec-t">${esc(s.title)}</span>${star}${note}${cnt}</div>
     ${list}
+    ${sup}
   </div>`;
 }
 

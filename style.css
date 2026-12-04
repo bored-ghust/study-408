@@ -81,3 +81,15 @@ table.ex-tb { border-collapse:collapse; width:100%; font-size:13px; background:#
 table.ex-tb th, table.ex-tb td { border:1px solid #e7e2d8; padding:6px 9px; text-align:left; vertical-align:top; line-height:1.65; }
 table.ex-tb th { background:#f6f2ea; font-weight:600; white-space:nowrap; }
 table.ex-tb tbody tr:nth-child(even) td { background:#fbfaf7; }
+
+/* v0.4.0 点到点讲解 */
+.leaf-d{padding:0}
+.leaf-d>summary{list-style:none;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 10px;cursor:pointer}
+.leaf-d>summary::-webkit-details-marker{display:none}
+.leaf-d>summary .txt{position:relative;padding-left:14px}
+.leaf-d>summary .txt::before{content:'▸';position:absolute;left:0;top:1px;color:var(--accent2);font-size:11px;transition:transform .15s}
+.leaf-d[open]>summary .txt::before{transform:rotate(90deg)}
+.leaf-d[open]>summary{background:#fdf9f2}
+.leaf-ex{padding:2px 12px 12px 24px;color:#4a423a;font-size:14px;line-height:1.85;border-top:1px dashed #e6ddd0}
+.sec-cnt{margin-left:auto;font-size:12px;color:#9b8f80}
+details.supp>summary{font-size:12.5px;color:#8a7f73}
