@@ -50,6 +50,8 @@ function wrongNote(id) {
   return w ? `<span class="note">错在：${esc(w)}</span>` : '';
 }
 
+const STAR_TXT = { '★': '必背', '☆': '理解', '○': '了解' };
+
 export function leafHTML(p, q) {
   const inner = `<span class="txt">${markText(p.text, q)}${wrongNote(p.id)}</span>
     <span class="acts">
@@ -85,8 +87,6 @@ export function bindLeafClicks(root, onChange) {
   });
 }
 
-const STAR_TXT = { '★': '必背', '☆': '理解', '○': '了解' };
-
 export function blockHTML(b) {
   if (b.t === 'p') return `<p class="ex">${esc(b.text)}</p>`;
   if (b.t === 'note') return `<div class="ex-note">${esc(b.text)}</div>`;
@@ -101,18 +101,11 @@ export function blockHTML(b) {
 
 function secHTML(s, q) {
   const pts = s.points.filter((p) => !q || p.text.toLowerCase().includes(q.toLowerCase()) || (p.detail || '').toLowerCase().includes(q.toLowerCase()));
-  const star = s.star ? `<span class="star s-${s.star}">${s.star} ${STAR_TXT[s.star] || ''}</span>` : '';
-  const note = s.note ? `<span class="sec-note">${esc(s.note)}</span>` : '';
   const body = (s.blocks || []).map(blockHTML).join('');
   const sup = body ? `<details class="explain sup"><summary>本节补充 · 表格与易错点</summary>${body}</details>` : '';
-  const cnt = pts.length ? `<span class="sec-cnt">${pts.length} 条</span>` : '';
   if (q && !pts.length && !body.toLowerCase().includes(q.toLowerCase())) return '';
   const list = pts.length ? pts.map((p) => leafHTML(p, q)).join('') : '';
-  return `<div class="sec">
-    <div class="sec-head"><span class="sec-t">${esc(s.title)}</span>${star}${note}${cnt}</div>
-    ${list}
-    ${sup}
-  </div>`;
+  return `${list}${sup}`;
 }
 
 export function chapterTree(c, q) {
@@ -121,7 +114,10 @@ export function chapterTree(c, q) {
   for (const s of c.sections) {
     const inner = secHTML(s, q);
     if (!inner) continue;
-    html += `<details open class="lv2"><summary>${esc(s.title)}${s.star ? ' <span class="star s-' + s.star + '">' + s.star + '</span>' : ''}</summary>${inner}</details>`;
+    const star = s.star ? `<span class="star s-${s.star}">${s.star} ${(STAR_TXT[s.star] || '')}</span>` : '';
+    const note = s.note ? `<span class="sec-note">${esc(s.note)}</span>` : '';
+    const cnt = s.points.length ? `<span class="sec-cnt">${s.points.length} 条</span>` : '';
+    html += `<details open class="lv2"><summary><span class="sec-t">${esc(s.title)}</span>${star}${note}${cnt}</summary>${inner}</details>`;
   }
   return html + `</details>`;
 }
