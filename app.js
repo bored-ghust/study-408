@@ -83,16 +83,48 @@ export function bindLeafClicks(root, onChange) {
   });
 }
 
+const STAR_TXT = { '★': '必背', '☆': '理解', '○': '了解' };
+
+export function blockHTML(b) {
+  if (b.t === 'p') return `<p class="ex">${esc(b.text)}</p>`;
+  if (b.t === 'note') return `<div class="ex-note">${esc(b.text)}</div>`;
+  if (b.t === 'ul') return `<ul class="ex-ul">${(b.items || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  if (b.t === 'table' && b.head) {
+    const th = b.head.map((h) => `<th>${esc(h)}</th>`).join('');
+    const tb = (b.rows || []).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+    return `<div class="tbwrap"><table class="ex-tb"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>`;
+  }
+  return '';
+}
+
+function secHTML(s, q) {
+  const pts = s.points.filter((p) => !q || p.text.toLowerCase().includes(q.toLowerCase()));
+  const star = s.star ? `<span class="star s-${s.star}">${s.star} ${STAR_TXT[s.star] || ''}</span>` : '';
+  const note = s.note ? `<span class="sec-note">${esc(s.note)}</span>` : '';
+  const body = (s.blocks || []).map(blockHTML).join('');
+  const ex = body ? `<details class="explain"><summary>讲解 · ${(s.blocks || []).length} 段</summary>${body}</details>` : '';
+  if (q && !pts.length && !body.toLowerCase().includes(q.toLowerCase())) return '';
+  const list = pts.length ? pts.map((p) => leafHTML(p, q)).join('') : '';
+  return `<div class="sec">
+    <div class="sec-head"><span class="sec-t">${esc(s.title)}</span>${star}${note}</div>
+    ${ex}
+    ${list}
+  </div>`;
+}
+
 export function chapterTree(c, q) {
   let html = `<details open class="lv1"><summary>${esc(c.title)}</summary>`;
+  if (c.intro) html += `<p class="ch-intro">${esc(c.intro)}</p>`;
   for (const s of c.sections) {
-    const pts = s.points.filter((p) => !q || p.text.toLowerCase().includes(q.toLowerCase()));
-    if (!pts.length) continue;
-    html += `<details open class="lv2"><summary>${esc(s.title)}</summary>`;
-    for (const p of pts) html += leafHTML(p, q);
-    html += `</details>`;
+    const inner = secHTML(s, q);
+    if (!inner) continue;
+    html += `<details open class="lv2"><summary>${esc(s.title)}${s.star ? ' <span class="star s-' + s.star + '">' + s.star + '</span>' : ''}</summary>${inner}</details>`;
   }
   return html + `</details>`;
+}
+
+export function expandAllExplain(root, open) {
+  root.querySelectorAll('details.explain').forEach((d) => { d.open = open; });
 }
 
 export function footer(data) {

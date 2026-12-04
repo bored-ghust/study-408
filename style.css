@@ -58,3 +58,26 @@ footer{max-width:900px;margin:0 auto;padding:20px 18px 40px;font-size:12.5px;col
   border-top:1px solid var(--line)}
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--chip);font-size:12.5px;
   color:var(--dim);margin-left:6px}
+
+
+/* ---- v0.2.0 讲解块 ---- */
+.sec-head { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin:10px 0 4px; }
+.sec-t { font-weight:650; font-size:15px; }
+.star { font-size:11px; padding:1px 6px; border-radius:999px; background:#f0ece4; color:#8a7a5c; white-space:nowrap; }
+.star.s-★ { background:#fdeee9; color:#b8442f; }
+.star.s-☆ { background:#eef4f8; color:#2f6b8f; }
+.star.s-○ { background:#f1f1ef; color:#7a7a72; }
+.sec-note { font-size:11px; color:var(--muted); }
+.ch-intro { margin:6px 0 12px; padding:10px 12px; background:#f7f4ee; border-left:3px solid var(--accent2); border-radius:0 6px 6px 0; color:#4a4740; font-size:13.5px; }
+details.explain { margin:6px 0 8px; }
+details.explain > summary { cursor:pointer; font-size:12.5px; color:var(--accent2); padding:4px 0; user-select:none; }
+details.explain[open] > summary { margin-bottom:4px; }
+p.ex { margin:8px 0; line-height:1.85; font-size:14px; }
+ul.ex-ul { margin:6px 0 10px; padding-left:20px; }
+ul.ex-ul li { margin:5px 0; line-height:1.8; font-size:13.8px; }
+.ex-note { margin:10px 0; padding:9px 12px; background:#fbf7ec; border:1px dashed #ddd0b4; border-radius:6px; font-size:13px; color:#6b5d42; }
+.tbwrap { overflow-x:auto; margin:10px 0 14px; }
+table.ex-tb { border-collapse:collapse; width:100%; font-size:13px; background:#fff; }
+table.ex-tb th, table.ex-tb td { border:1px solid #e7e2d8; padding:6px 9px; text-align:left; vertical-align:top; line-height:1.65; }
+table.ex-tb th { background:#f6f2ea; font-weight:600; white-space:nowrap; }
+table.ex-tb tbody tr:nth-child(even) td { background:#fbfaf7; }
