@@ -86,11 +86,11 @@ table.ex-tb tbody tr:nth-child(even) td { background:#fbfaf7; }
 .leaf-d{display:block;padding:0;margin-left:26px}
 .leaf-d>summary{width:100%}
 .leaf-d>summary .txt{flex:1 1 auto;min-width:0;padding-left:16px}
-.leaf-d>summary .acts{flex:0 0 auto}
+
 .leaf-d>summary{list-style:none;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 10px;cursor:pointer}
 .leaf-d>summary::-webkit-details-marker{display:none}
-.leaf-d>summary .txt{position:relative;padding-left:14px}
-.leaf-d>summary .txt::before{content:'▸';position:absolute;left:0;top:1px;color:var(--accent2);font-size:11px;transition:transform .15s}
+.leaf-d>summary .txt{position:relative;flex:1 1 auto;min-width:0;padding-left:16px;line-height:1.75;padding-right:8px}
+.leaf-d>summary .txt::before{content:'▸';position:absolute;left:0;top:.45em;color:var(--accent2);font-size:11px;transition:transform .15s}
 .leaf-d[open]>summary .txt::before{transform:rotate(90deg)}
 .leaf-d[open]>summary{background:#fdf9f2}
 .leaf-ex{padding:2px 12px 12px 24px;color:#4a423a;font-size:14px;line-height:1.85;border-top:1px dashed #e6ddd0}
@@ -111,3 +111,8 @@ header .tools .btn{padding:6px 12px;border:1px solid #ddd2c0;border-radius:8px;b
 .sum-li.solid .txt{color:#2f7d54}
 .sum-li.shaky .txt{color:#c98a1b}
 .sum-err p,.sum-err ul{margin:6px 0}
+
+/* v0.5.1 条目行：状态按钮固定靠右、文本吃满剩余宽度 */
+.leaf-d>summary .acts{flex:0 0 auto;margin-left:auto;display:flex;gap:6px}
+.leaf-d>summary .acts .st{min-width:52px;justify-content:center}
+.leaf-d>summary:hover{background:#fdfaf4}
