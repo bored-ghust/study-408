@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>复习本 · 章节</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbfaf8">
 </head>
@@ -50,7 +50,7 @@ function render(q) {
   tree.innerHTML = chapterTree(ch, q);
   const s = chapterStats(ch);
   document.getElementById('sum').textContent =
-    `${s.total} 条 · 稳了 ${s.solid} · 含糊 ${s.shaky} · 没底 ${s.total - s.solid - s.shaky}`;
+    `${s.total} 条 · 稳了 ${s.solid} · 含糊 ${s.shaky} · 没底 ${s.total - s.solid - s.shaky - s.fresh} · 未学习 ${s.fresh}`;
 }
 
 render(q0);
@@ -72,7 +72,7 @@ document.getElementById('closeAll').onclick = () => {
 bindLeafClicks(tree, () => {
   const s = chapterStats(ch);
   document.getElementById('sum').textContent =
-    `${s.total} 条 · 稳了 ${s.solid} · 含糊 ${s.shaky} · 没底 ${s.total - s.solid - s.shaky}`;
+    `${s.total} 条 · 稳了 ${s.solid} · 含糊 ${s.shaky} · 没底 ${s.total - s.solid - s.shaky - s.fresh} · 未学习 ${s.fresh}`;
 });
 
 const idx = data.chapters.findIndex((c) => c.id === ch.id);

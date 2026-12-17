@@ -116,3 +116,14 @@ header .tools .btn{padding:6px 12px;border:1px solid #ddd2c0;border-radius:8px;b
 .leaf-d>summary .acts{flex:0 0 auto;margin-left:auto;display:flex;gap:6px}
 .leaf-d>summary .acts .st{min-width:52px;justify-content:center}
 .leaf-d>summary:hover{background:#fdfaf4}
+
+#daily{background:linear-gradient(120deg,#f2f6ef,#fffbf1);border:1px solid #d8dfcf;border-radius:16px;margin:0 0 20px;padding:clamp(16px,4vw,30px);color:#25463c;overflow-wrap:anywhere}
+#daily small{letter-spacing:.08em}
+#daily h2{margin:10px 0;font-size:22px;line-height:1.45}
+#daily p{line-height:1.8;margin:10px 0 16px}
+#daily .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#daily button,#daily a{padding:10px 15px;border-radius:10px;font-size:14px;cursor:pointer;background:white;border:1px solid #cdd9cf;color:#25463c}
+#daily #begin,#daily #flip,#daily [data-rate="2"]{background:#225848;color:white}
+#daily #quit{background:transparent;border:0}
+#answer{line-height:1.8}
+.st.s-1{color:#686868;background:#eee}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>错题本 · 408 数据结构</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbfaf8">
 </head>
@@ -14,7 +14,7 @@
   <div class="tip" id="sum"></div>
   <div class="tools"><a class="btn" href="quiz.html">刷题</a><a class="btn" href="index.html">目录</a><a class="btn" href="summary.html">总结页</a></div>
 </header>
-<main>
+<main><p><a class="btn" href="quiz.html?retry=1">重练错题</a>　连续答对 3 次移出重练，笔记保留。</p>
   <div id="list"></div>
 </main>
 <footer id="foot"></footer>
@@ -34,7 +34,7 @@ function rows() {
       for (const p of s.points) {
         const st = store.get(p.id);
         const w = store.wrongOf(p.id);
-        if (st > 0 || w) out.push({ p, c, s, st, w });
+        if (st === 0 || st === 1 || w) out.push({ p, c, s, st, w });
       }
     }
   }
@@ -55,7 +55,7 @@ function render() {
   let html = '', cur = '';
   for (const x of r) {
     if (x.c.title !== cur) { cur = x.c.title; html += `<h3 style="margin:18px 0 6px;color:var(--accent)">${esc(cur)}</h3>`; }
-    const st = `<span class="st s${x.st}">${LABEL[x.st]}</span>`;
+    const st = `<span class="pill">${LABEL[x.st]}</span>`;
     const w = x.w ? `<span class="note">错在：${esc(x.w)}</span>` : '';
     html += `<div class="leaf" id="p-${x.p.id}" style="border-left-color:var(--warn)">
       <span class="txt">${esc(x.p.text)}${w}
