@@ -100,13 +100,23 @@ export function blockHTML(b) {
   return '';
 }
 
+function walkthrough(s,q) {
+  if (!s.lesson) return '';
+  const {title,steps}=s.lesson;
+  if(q && ![s.title,title,...steps].join(' ').toLowerCase().includes(q.toLowerCase())) return '';
+  return `<details class="explain lesson" id="case-${s.title.split(' ')[0]}" ${q?'open':''}>
+    <summary><b>例题精讲</b> ${esc(title)}</summary>
+    ${steps.slice(0,3).map((line,i)=>`<div class="step"><b>0${i+1}　${['读题','推演','验算与归纳'][i]}</b><div>${markText(line,q)}</div></div>`).join('')}
+    <details class="try"><summary>试一试　${esc(steps[3])}</summary><p>${esc(steps[4])}</p></details></details>`;
+}
 function secHTML(s, q) {
   const pts = s.points.filter((p) => !q || p.text.toLowerCase().includes(q.toLowerCase()) || (p.detail || '').toLowerCase().includes(q.toLowerCase()));
   const body = (s.blocks || []).map(blockHTML).join('');
   const sup = body ? `<details class="explain sup"><summary>本节补充 · 表格与易错点</summary>${body}</details>` : '';
-  if (q && !pts.length && !body.toLowerCase().includes(q.toLowerCase())) return '';
+  const lesson = walkthrough(s,q);
+  if (q && !lesson && !pts.length && !body.toLowerCase().includes(q.toLowerCase())) return '';
   const list = pts.length ? pts.map((p) => leafHTML(p, q)).join('') : '';
-  return `${list}${sup}`;
+  return `${lesson}${list}${sup}`;
 }
 
 export function chapterTree(c, q) {

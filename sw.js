@@ -1,5 +1,5 @@
 // 离线缓存：先把壳装好，之后断网也能翻。
-const CACHE = 'study408-beta2';
+const CACHE = 'study408-v030';
 const FILES = ['./', './index.html', './chapter.html', './wrong.html', './quiz.html', './questions.json',
   './style.css','./summary.html', './app.js', './store.js', './data.json', './manifest.webmanifest'];
 
