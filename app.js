@@ -17,16 +17,17 @@ export function allPoints(data) {
 }
 
 export function chapterStats(c) {
-  let total = 0, solid = 0, shaky = 0;
+  let total = 0, solid = 0, shaky = 0, fresh = 0;
   for (const s of c.sections) {
     for (const p of s.points) {
       total++;
       const st = store.get(p.id);
-      if (st === 2) solid++;
+      if (st === -1) fresh++;
+      else if (st === 2) solid++;
       else if (st === 1) shaky++;
     }
   }
-  return { total, solid, shaky };
+  return { total, solid, shaky, fresh };
 }
 
 export function esc(s) {
@@ -99,13 +100,23 @@ export function blockHTML(b) {
   return '';
 }
 
+function walkthrough(s,q) {
+  if (!s.lesson) return '';
+  const {title,steps}=s.lesson;
+  if(q && ![s.title,title,...steps].join(' ').toLowerCase().includes(q.toLowerCase())) return '';
+  return `<details class="explain lesson" id="case-${s.title.split(' ')[0]}" ${q?'open':''}>
+    <summary><b>例题精讲</b> ${esc(title)}</summary>
+    ${steps.slice(0,3).map((line,i)=>`<div class="step"><b>0${i+1}　${['读题','推演','验算与归纳'][i]}</b><div>${markText(line,q)}</div></div>`).join('')}
+    <details class="try"><summary>试一试　${esc(steps[3])}</summary><p>${esc(steps[4])}</p></details></details>`;
+}
 function secHTML(s, q) {
   const pts = s.points.filter((p) => !q || p.text.toLowerCase().includes(q.toLowerCase()) || (p.detail || '').toLowerCase().includes(q.toLowerCase()));
   const body = (s.blocks || []).map(blockHTML).join('');
   const sup = body ? `<details class="explain sup"><summary>本节补充 · 表格与易错点</summary>${body}</details>` : '';
-  if (q && !pts.length && !body.toLowerCase().includes(q.toLowerCase())) return '';
+  const lesson = walkthrough(s,q);
+  if (q && !lesson && !pts.length && !body.toLowerCase().includes(q.toLowerCase())) return '';
   const list = pts.length ? pts.map((p) => leafHTML(p, q)).join('') : '';
-  return `${list}${sup}`;
+  return `${lesson}${list}${sup}`;
 }
 
 export function chapterTree(c, q) {
@@ -159,6 +170,7 @@ export function bindExportImport(root, refresh) {
         const f = inp.files[0];
         if (!f) return;
         try {
+          if (!confirm("用备份覆盖当前知识点、复习计划和重练列表？")) return;
           store.importJSON(await f.text());
           alert('导入好了');
           refresh && refresh();
@@ -167,7 +179,7 @@ export function bindExportImport(root, refresh) {
       inp.click();
     }
     if (e.target.id === 'rstBtn') {
-      if (confirm('清空所有进度和错句？清完没法撤。')) { store.reset(); refresh && refresh(); }
+      if (confirm('清空知识点、错句和重练列表（保留累计答题统计）？清完没法撤。')) { store.reset(); refresh && refresh(); }
     }
   });
 }

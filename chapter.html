@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>复习本 · 章节</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#fbfaf8">
+<meta name="theme-color" content="#162b48">
 </head>
 <body>
 <header>
@@ -15,14 +15,14 @@
     <input type="search" id="q" placeholder="在本章里搜">
     <button id="openAll">全展开</button>
     <button id="closeAll">全收起</button>
-    <button id="exOpen">展开补充</button>
+    <button id="exOpen">展开精讲与补充</button>
     <button id="exClose">收起补充</button>
   </div>
   <div class="tip" id="sum"></div>
   <div class="tools"><a class="btn" href="quiz.html">刷题</a><a class="btn" href="index.html">目录</a><a class="btn" href="summary.html">总结页</a><a class="btn" href="wrong.html">错题本</a></div>
 </header>
 <main>
-  <div id="tree"></div>
+  <nav id="cases" class="cases"></nav><div id="tree"></div>
   <div id="tools"></div>
   <div class="bar" style="margin-top:18px">
     <a id="prev" href="index.html">← 上一章</a>
@@ -50,10 +50,20 @@ function render(q) {
   tree.innerHTML = chapterTree(ch, q);
   const s = chapterStats(ch);
   document.getElementById('sum').textContent =
-    `${s.total} 条 · 稳了 ${s.solid} · 含糊 ${s.shaky} · 没底 ${s.total - s.solid - s.shaky}`;
+    `${s.total} 条 · 稳了 ${s.solid} · 含糊 ${s.shaky} · 没底 ${s.total - s.solid - s.shaky - s.fresh} · 未学习 ${s.fresh}`;
 }
 
+document.getElementById('cases').innerHTML = '<strong>本章精讲</strong>'+ch.sections.filter(s=>s.lesson).map(s=>`<a href="chapter.html?id=${ch.id}#case-${s.title.split(' ')[0]}">${esc(s.lesson.title)} ↗</a>`).join('');
 render(q0);
+function focusCase(){
+  if (!location.hash.startsWith('#case-')) return;
+  const panel=document.getElementById(location.hash.slice(1));
+  if(!panel)return;
+  for(let el=panel;el;el=el.parentElement) if(el.tagName==='DETAILS') el.open=true;
+  panel.scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange',focusCase);
+focusCase();
 if (q0) document.getElementById('q').value = q0;
 
 document.getElementById('q').addEventListener('input', (e) => {
@@ -72,7 +82,7 @@ document.getElementById('closeAll').onclick = () => {
 bindLeafClicks(tree, () => {
   const s = chapterStats(ch);
   document.getElementById('sum').textContent =
-    `${s.total} 条 · 稳了 ${s.solid} · 含糊 ${s.shaky} · 没底 ${s.total - s.solid - s.shaky}`;
+    `${s.total} 条 · 稳了 ${s.solid} · 含糊 ${s.shaky} · 没底 ${s.total - s.solid - s.shaky - s.fresh} · 未学习 ${s.fresh}`;
 });
 
 const idx = data.chapters.findIndex((c) => c.id === ch.id);
@@ -84,8 +94,8 @@ document.getElementById('tools').innerHTML = exportImportBar();
 bindExportImport(document.getElementById('tools'), () => location.reload());
 
 if (location.hash.startsWith('#p-')) {
-  const el = document.querySelector(location.hash);
-  if (el) { el.scrollIntoView({ block: 'center' }); el.style.background = '#fff6dd'; }
+  const el = document.getElementById(location.hash.slice(1));
+  if (el) { el.open=true; el.scrollIntoView({ block: 'center' }); el.style.background = '#fff6dd'; }
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>刷题 · 408 数据结构</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#fbfaf8">
+<meta name="theme-color" content="#162b48">
 <style>
   .qcard{background:#fff;border:1px solid #e8e0d2;border-radius:12px;padding:18px 20px;margin:14px 0}
   .qmeta{font-size:12px;color:#9a8d7c;margin-bottom:8px}
@@ -32,7 +32,7 @@
 <header>
   <h1>刷题 <small>选一章开始，答完立刻看解析</small></h1>
   <div class="bar2">
-    <select id="chapter"></select>
+    <label><input type="checkbox" id="retry"> 只练错题</label><select id="chapter"></select>
     <select id="count">
       <option value="10">10 题</option>
       <option value="20" selected>20 题</option>
@@ -77,14 +77,20 @@ let queue = [], idx = 0, cur = null, answered = false;
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+const retry = document.getElementById('retry');
+retry.checked = new URLSearchParams(location.search).has('retry');
+retry.onchange = pick;
+let round = 0;
 function pick() {
+  round = 0;
   const ch = Number(chapterSel.value);
   const n = Math.min(Number(document.getElementById('count').value), 999);
   let pool = ch ? QUES.filter((q) => q.chapter === ch) : QUES.slice();
+  if (retry.checked) pool = pool.filter(q => q.id in store.data.retry);
   pool = shuffle(pool.slice());
   queue = pool.slice(0, Math.min(n, pool.length));
   idx = 0;
-  if (!queue.length) { box.innerHTML = '<p class="tip">这一章还没有题。</p>'; return; }
+  if (!queue.length) { box.innerHTML = '<p class="tip">当前范围没有可练的题。新版答错的题会自动加入重练。</p>'; return; }
   render();
 }
 
@@ -120,6 +126,8 @@ box.addEventListener('click', (e) => {
   </div>
   <div class="bar2" style="margin-top:14px"><button id="next" class="opt" style="flex:0 0 auto;padding:9px 18px">${idx + 1 < queue.length ? '下一题 →' : '看结果'}</button></div>`;
 
+  store.grade(cur.id, right);
+  if (right) round++;
   stat.all++;
   if (right) stat.got++;
   else if (cur.point && !stat.wrong.includes(cur.point)) stat.wrong.push(cur.point);
@@ -129,7 +137,7 @@ box.addEventListener('click', (e) => {
   if (!right && cur.point) {
     const old = store.wrongOf(cur.point);
     if (!old) store.setWrong(cur.point, '选择题答错（' + cur.section + '）');
-    if (store.get(cur.point) > 0) store.set(cur.point, 0);
+    store.set(cur.point, 0);
   }
 });
 
@@ -142,7 +150,7 @@ box.addEventListener('click', (e) => {
 function finish() {
   const total = queue.length;
   box.innerHTML = `<div class="qcard"><div class="qtext">这轮做完了。</div>
-    <div class="score">本轮 ${total} 题　累计正确率 <span class="big">${stat.all ? Math.round(stat.got / stat.all * 100) : 0}%</span></div>
+    <div class="score">本轮答对 ${round} / ${total} 题　累计正确率 <span class="big">${stat.all ? Math.round(stat.got / stat.all * 100) : 0}%</span></div>
     <div class="bar2" style="margin-top:14px">
       <button id="again" class="opt" style="flex:0 0 auto;padding:9px 18px">再来一轮</button>
       <a class="btn" href="wrong.html">看看错题本</a>

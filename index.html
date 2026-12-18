@@ -4,20 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>408 数据结构 · 复习本</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#fbfaf8">
+<meta name="theme-color" content="#162b48">
 </head>
 <body>
 <header>
-  <h1>408 数据结构 · 复习本 <small id="sub">按第 17 讲梳理的框架</small></h1>
+  <h1>408 数据结构 · 复习本 <small id="sub">v0.3.0</small></h1>
   <div class="bar">
-    <input type="search" id="q" placeholder="搜关键词：判满 / next / WPL / 哈夫曼">
+    <input type="search" id="q" placeholder="搜索知识点和精讲，例如 KMP、双旋、归并">
   </div>
   <div class="tip" id="sum">正在读数据…</div>
   <div class="tools"><a class="btn" href="quiz.html">刷题</a><a class="btn" href="summary.html">总结页</a><a class="btn" href="wrong.html">错题本</a></div>
 </header>
 <main>
+  <section id="daily" aria-live="polite"></section>
+  <div class="catalog"><h2>章节目录</h2><span>8 章　·　144 个知识点　·　16 道精讲</span></div>
   <div id="cards" class="chapters"></div>
   <div id="hits"></div>
   <div id="tools"></div>
@@ -27,36 +29,102 @@
 import { loadData, allPoints, chapterStats, esc, footer, exportImportBar,
          bindExportImport } from './app.js';
 
+import {store} from './store.js';
 const data = await loadData();
 const q0 = new URLSearchParams(location.search).get('q') || '';
 document.getElementById('foot').innerHTML = footer(data);
 
+const glyphs=['M3 21V3M3 21H23M6 18Q16 17 21 3','M2 9h6v6H2zM16 9h6v6h-6zM8 12h8','M3 3v18h18V3M6 16h12M6 11h12M6 6h12','M2 8h20M2 16h14M8 4v8M14 4v8M8 12v8','M12 6L5 17M12 6l7 11M9 3h6v5H9zM2 17h6v5H2zM16 17h6v5h-6z','M4 6l14-3 3 15-13 3zM4 6l17 12M18 3L8 21','M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0','M3 20v-5M9 20V9M15 20V4M21 20V1'];
 function renderCards() {
   const box = document.getElementById('cards');
-  let total = 0, solid = 0, shaky = 0;
+  let total = 0, solid = 0, shaky = 0, fresh = 0;
   box.innerHTML = data.chapters.map((c) => {
     const s = chapterStats(c);
-    total += s.total; solid += s.solid; shaky += s.shaky;
+    fresh += s.fresh; total += s.total; solid += s.solid; shaky += s.shaky;
     const pct = s.total ? Math.round(s.solid / s.total * 100) : 0;
     return `<a class="card" href="chapter.html?id=${c.id}">
-      <h3>${esc(c.title)}</h3>
+      <div class="badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${glyphs[c.id-1]}"/></svg> 0${c.id} <span>↗</span></div>
+      <h3>${esc(c.title.split('、').pop())}</h3>
       <div class="meta">${c.sections.length} 节 · ${s.total} 条</div>
       <div class="prog"><i style="width:${pct}%"></i></div>
       <div class="meta">稳了 ${s.solid}${s.shaky ? ' · 含糊 ' + s.shaky : ''} · ${pct}%</div>
     </a>`;
   }).join('');
   document.getElementById('sum').innerHTML =
-    `共 ${total} 条 · 稳了 ${solid} · 含糊 ${shaky} · 没底 ${total - solid - shaky}`;
+    `共 ${total} 条 · 稳了 ${solid} · 含糊 ${shaky} · 没底 ${total - solid - shaky - fresh} · 未学习 ${fresh}`;
 }
 
+const daily = document.getElementById('daily');
+const points = allPoints(data);
+let deck = [], pos = 0, open = false;
+function lobby(done = 0) {
+  deck = [];
+  const dueAt = p => store.data.review[p.id]?.due ?? 0;
+  const due = points.filter(p => store.get(p.id) >= 0 && dueAt(p) <= Date.now())
+                    .sort((a,b) => dueAt(a)-dueAt(b));
+  const fresh = points.filter(p => store.get(p.id) < 0);
+  const batch = due.length ? due : fresh.slice(0,10);
+  daily.innerHTML = `<svg class="treeArt" viewBox="0 0 360 210" aria-hidden="true">
+  <circle cx="180" cy="110" r="99" fill="none" stroke="#ffffff30" stroke-dasharray="3 6"/>
+  <path d="M180 35L98 101 45 165M98 101l52 64M180 35l82 66-52 64M262 101l53 64" fill="none" stroke="#83d8c4" stroke-width="3"/>
+  ${[[180,35,8],[98,101,4],[262,101,12],[45,165,2],[150,165,6],[210,165,10],[315,165,14]].map(([x,y,n],i)=>`<circle cx="${x}" cy="${y}" r="21" fill="${i===0?'#ffb087':i<=2?'#7ee3c5':'#f7f5eb'}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#142842">${n}</text>`).join('')}</svg><small>数据结构　 /　 学习计划</small>
+    <h2>${done ? '本轮完成 '+done+' 条' : '今日复习'}</h2>
+    <p>到期 <b>${due.length}</b>　未学习 <b>${fresh.length}</b>　待重练 <b>${Object.keys(store.data.retry).length}</b> 题</p>
+    <div class="tools">${batch.length ? '<button id="begin">'+(due.length?'复习到期':'学习新卡')+' · '+batch.length+'</button>' : '暂无到期卡片'}
+    <a href="quiz.html?retry=1" class="btn">错题重练 →</a></div>`;
+  if (batch.length) document.getElementById('begin').onclick = () => {
+    deck = batch; pos = 0; card();
+  };
+}
+function card() {
+  open = false;
+  if (pos === deck.length) return lobby(pos);
+  const p = deck[pos];
+  const cut = p.text.search(/[：:，＝=]/);
+  const cue = cut > 0 ? p.text.slice(0,cut) : p.text.slice(0,Math.ceil(p.text.length/3))+'…';
+  daily.innerHTML = `<small>${pos+1} / ${deck.length}　${esc(p.sec.title)}</small>
+    <h2>${esc(cue)} ？</h2>
+    <p>先口述要点，再核对答案。</p>
+    <div id="answer"></div><div class="tools">
+    <button id="flip">显示答案 · 空格</button><button id="quit">结束本轮</button></div>`;
+  document.getElementById('quit').onclick = () => lobby(pos);
+  document.getElementById('flip').onclick = () => {
+    open = true;
+    document.getElementById('flip').remove();
+    const streak = store.data.review[p.id]?.streak || 0;
+    document.getElementById('answer').innerHTML = `<strong>${esc(p.text)}</strong>
+      <p>${esc(p.detail || '')}</p><div class="tools">
+      <button data-rate="0">1 没底 · 10 分钟</button>
+      <button data-rate="1">2 含糊 · 1 天</button>
+      <button data-rate="2">3 稳了 · ${[3,7,15,30,30][streak]} 天</button></div>`;
+  };
+}
+daily.addEventListener('click', e => {
+  if (!open || !e.target.matches('[data-rate]')) return;
+  store.set(deck[pos++].id, Number(e.target.dataset.rate));
+  renderCards();
+  card();
+});
+document.addEventListener('keydown', e => {
+  if (!deck.length || daily.hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,textarea')) return;
+  const target = open ? daily.querySelector('[data-rate="'+(Number(e.key)-1)+'"]') :
+    e.code === 'Space' && !e.target.matches('button,a') && document.getElementById('flip');
+  if (target) { e.preventDefault(); target.click(); }
+});
+lobby();
+setInterval(() => { if (!deck.length && !daily.hidden) lobby(); },60000);
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
 function renderHits(q) {
+  daily.hidden = !!q;
   const box = document.getElementById('hits');
   if (!q) { box.innerHTML = ''; return; }
-  const hits = allPoints(data).filter((p) => p.text.toLowerCase().includes(q.toLowerCase())).slice(0, 30);
+  const lessons = data.chapters.flatMap(c=>c.sections.filter(s=>s.lesson && [s.title,s.lesson.title,...s.lesson.steps].join(' ').toLowerCase().includes(q.toLowerCase())).map(s=>({ch:c,sec:s,text:s.lesson.title,anchor:'case-'+s.title.split(' ')[0]})));
+  const hits = lessons.concat(allPoints(data).filter((p) => (p.text+' '+(p.detail||'')).toLowerCase().includes(q.toLowerCase()))).slice(0, 30);
   if (!hits.length) { box.innerHTML = `<div class="hit">没搜到「${esc(q)}」</div>`; return; }
   box.innerHTML = `<div class="tip">搜到 ${hits.length} 条${hits.length === 30 ? '（只显示前 30）' : ''}</div>` +
     hits.map((p) => `<div class="hit"><b>${esc(p.ch.title)} · ${esc(p.sec.title)}</b><br>
-      <a href="chapter.html?id=${p.ch.id}&q=${encodeURIComponent(q)}#p-${p.id}">${esc(p.text)}</a></div>`).join('');
+      <a href="chapter.html?id=${p.ch.id}&q=${encodeURIComponent(q)}#${p.anchor||'p-'+p.id}">${esc(p.text)}</a></div>`).join('');
 }
 
 document.getElementById('q').addEventListener('input', (e) => {

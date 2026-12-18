@@ -1,7 +1,7 @@
 // 离线缓存：先把壳装好，之后断网也能翻。
-const CACHE = 'study408-v0.6.0';
+const CACHE = 'study408-v030';
 const FILES = ['./', './index.html', './chapter.html', './wrong.html', './quiz.html', './questions.json',
-  './style.css', './app.js', './store.js', './data.json', './manifest.webmanifest'];
+  './style.css','./summary.html', './app.js', './store.js', './data.json', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -9,7 +9,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('study408-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -22,6 +22,6 @@ self.addEventListener('fetch', (e) => {
       const copy = r.clone();
       caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
       return r;
-    }).catch(() => caches.match(e.request).then((m) => m || caches.match('./index.html')))
+    }).catch(() => caches.match(e.request,{ignoreSearch:true}).then((m) => m || caches.match('./index.html')))
   );
 });
