@@ -129,4 +129,15 @@ await ok('v2 格式校验拒绝坏数据', () => {
   assert.throws(() => normalizeV2({ v: 2, subjects: { ds: { quiz: { got: 1, all: 1, wrong: 'x' } } } }), /进度文件格式有误/);
 });
 
+await ok('导入旧备份不覆盖其他科目、累计统计和错句', async ()=>{
+  const {store} = await import(storeUrl+'?case=6');
+  const co=store.forSubject('co');
+  co.set('co-1-1-1',1);
+  co.setWrong('co-1-1-1','区分位和字节');
+  const before=JSON.stringify(co.data);
+  const quiz=JSON.stringify(store.quizStats());
+  store.importJSON(JSON.stringify(legacyFixture));
+  assert.equal(JSON.stringify(co.data),before);
+  assert.equal(JSON.stringify(store.quizStats()),quiz);
+});
 console.log(`全部通过（${passed} 组）`);

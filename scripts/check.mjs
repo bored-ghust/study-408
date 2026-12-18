@@ -104,3 +104,13 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(`校验通过：${subjects.map((s) => s.code).join(', ')}；知识点 ${allPointIds.size} 条，题目 ${allQuestionIds.size} 道，精讲 16 道`);
+const catalog = subjects.flatMap(meta=>read(meta.data).chapters.flatMap(ch=>
+  ch.sections.flatMap(section=>section.points.map(point=>({code:meta.code,ch:ch.id,point})))));
+for (const {code,point} of catalog) {
+  if(code==='ds' && !point.ask?.trim()) throw Error('缺失回忆问题 '+point.id);
+  for(const link of point.related||[]) {
+    if(!catalog.some(x=>x.code===link.subject && x.ch===link.chapter && x.point.id===link.point))
+      throw Error('关联目标不存在 '+point.id);
+  }
+}
+console.log('回忆提问与关联目标校验通过');
