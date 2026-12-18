@@ -32,7 +32,7 @@
 </main>
 <footer id="foot"></footer>
 <script type="module">
-import { loadData, chapterTree, chapterStats, esc, footer, exportImportBar, bindExportImport,
+import { current, loadData, chapterTree, chapterStats, esc, footer, exportImportBar, bindExportImport,
          bindLeafClicks, expandAllExplain } from './app.js';
 
 const data = await loadData();
@@ -54,6 +54,7 @@ function render(q) {
 }
 
 document.getElementById('cases').innerHTML = '<strong>本章精讲</strong>'+ch.sections.filter(s=>s.lesson).map(s=>`<a href="chapter.html?id=${ch.id}#case-${s.title.split(' ')[0]}">${esc(s.lesson.title)} ↗</a>`).join('');
+if(current.code==='ds' && id===4) document.getElementById('cases').innerHTML+='<a href="kmp.html">动手推演 next →</a>';
 render(q0);
 function focusCase(){
   if (!location.hash.startsWith('#case-')) return;
@@ -68,7 +69,7 @@ if (q0) document.getElementById('q').value = q0;
 
 document.getElementById('q').addEventListener('input', (e) => {
   const q = e.target.value.trim();
-  history.replaceState(null, '', `?id=${ch.id}${q ? '&q=' + encodeURIComponent(q) : ''}`);
+  history.replaceState(null, '', `?page=chapter&subject=${current.code}&id=${ch.id}${q ? '&q=' + encodeURIComponent(q) : ''}`);
   render(q);
 });
 document.getElementById('openAll').onclick = () => tree.querySelectorAll('details').forEach((d) => d.open = true);
@@ -94,7 +95,8 @@ document.getElementById('tools').innerHTML = exportImportBar();
 bindExportImport(document.getElementById('tools'), () => location.reload());
 
 if (location.hash.startsWith('#p-')) {
-  const el = document.getElementById(location.hash.slice(1));
+  const key = location.hash.slice(1);
+  const el = document.getElementById(key) || document.getElementById(key.replace(/^p-(?=\d)/,'p-ds-'));
   if (el) { el.open=true; el.scrollIntoView({ block: 'center' }); el.style.background = '#fff6dd'; }
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,11 +1,26 @@
-import { store, LABEL } from './store.js';
+import { store as root, LABEL } from './store.js';
+import { loadManifest, loadSubject } from './subjects.js';
 
-export async function loadData() {
-  const r = await fetch('data.json', { cache: 'no-cache' });
-  if (!r.ok) throw new Error('拿不到 data.json（' + r.status + '）');
-  return r.json();
+export const manifest = await loadManifest();
+export const active = manifest.subjects.filter(x=>x.status!=='planned').sort((a,b)=>a.order-b.order);
+const requested = new URLSearchParams(location.search).get('subject');
+export const current = active.find(x=>x.code===requested) || active.find(x=>x.code==='ds') || active[0];
+export const store = root.forSubject(current.code);
+let pending;
+export function course() {
+  return pending ??= loadSubject(current.code,manifest);
 }
-
+export async function loadData(){return (await course()).data}
+export function scopedURL(path) {
+  const url=new URL(path, location.href);
+  url.searchParams.set('subject',current.code);
+  return url.href;
+}
+document.addEventListener('click',event=>{
+  const a=event.target.closest('a[href]');
+  if(a && a.origin===location.origin && a.pathname.endsWith('.html') && !a.searchParams.has('subject')) a.href=scopedURL(a.href);
+},true);
+window.addEventListener('pageshow',event=>{if(event.persisted) location.reload()});
 export function allPoints(data) {
   const out = [];
   for (const c of data.chapters) {
@@ -53,6 +68,12 @@ function wrongNote(id) {
 
 const STAR_TXT = { '★': '必背', '☆': '理解', '○': '了解' };
 
+function relatedLinks(p) {
+  return (p.related || []).filter(r=>active.some(x=>x.code===r.subject)).map(r=>{
+    const dest='chapter.html?subject='+encodeURIComponent(r.subject)+'&id='+encodeURIComponent(r.chapter)+'#p-'+encodeURIComponent(r.point);
+    return `<p><a href="${esc(dest)}">关联学习 · ${esc(r.label)} ↗</a></p>`;
+  }).join('');
+}
 export function leafHTML(p, q) {
   const inner = `<span class="txt">${markText(p.text, q)}${wrongNote(p.id)}</span>
     <span class="acts">
@@ -60,7 +81,7 @@ export function leafHTML(p, q) {
       <button class="icon" data-wrong="${p.id}" title="记一句错在哪">✎</button>
     </span>`;
   if (!p.detail) return `<div class="leaf" id="p-${p.id}">${inner}</div>`;
-  return `<details class="leaf leaf-d" id="p-${p.id}"><summary>${inner}</summary><div class="leaf-ex">${esc(p.detail)}</div></details>`;
+  return `<details class="leaf leaf-d" id="p-${p.id}"><summary>${inner}</summary><div class="leaf-ex">${esc(p.detail)}${relatedLinks(p)}</div></details>`;
 }
 
 export function bindLeafClicks(root, onChange) {
@@ -110,7 +131,7 @@ function walkthrough(s,q) {
     <details class="try"><summary>试一试　${esc(steps[3])}</summary><p>${esc(steps[4])}</p></details></details>`;
 }
 function secHTML(s, q) {
-  const pts = s.points.filter((p) => !q || p.text.toLowerCase().includes(q.toLowerCase()) || (p.detail || '').toLowerCase().includes(q.toLowerCase()));
+  const pts = s.points.filter((p) => !q || (p.text+' '+(p.ask||'')).toLowerCase().includes(q.toLowerCase()) || (p.detail || '').toLowerCase().includes(q.toLowerCase()));
   const body = (s.blocks || []).map(blockHTML).join('');
   const sup = body ? `<details class="explain sup"><summary>本节补充 · 表格与易错点</summary>${body}</details>` : '';
   const lesson = walkthrough(s,q);
@@ -147,15 +168,15 @@ export function exportImportBar() {
   return `<div class="bar" style="margin:10px 0">
     <button id="expBtn">导出进度</button>
     <button id="impBtn">导入进度</button>
-    <button id="rstBtn">清空进度</button>
+    <button id="rstBtn">清空本科进度</button>
     <span class="tip">换设备时导出这份 JSON 带走；不导出也只在当前浏览器里。</span>
   </div>`;
 }
 
-export function bindExportImport(root, refresh) {
-  root.addEventListener('click', (e) => {
+export function bindExportImport(container, refresh) {
+  container.addEventListener('click', (e) => {
     if (e.target.id === 'expBtn') {
-      const blob = new Blob([store.exportJSON()], { type: 'application/json' });
+      const blob = new Blob([root.exportJSON()], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'study408-progress-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -170,8 +191,8 @@ export function bindExportImport(root, refresh) {
         const f = inp.files[0];
         if (!f) return;
         try {
-          if (!confirm("用备份覆盖当前知识点、复习计划和重练列表？")) return;
-          const res = store.importJSON(await f.text());
+          if (!confirm("导入会覆盖进度。新版备份替换全部学科，旧版仅替换数据结构并保留累计答题统计。")) return;
+          const res = root.importJSON(await f.text());
           const n = res?.report?.unmappedCount || 0;
           alert('导入好了' + (n ? '；其中 ' + n + ' 条无法映射的旧记录已保留在 unmapped 里' : ''));
           refresh && refresh();

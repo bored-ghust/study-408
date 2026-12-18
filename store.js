@@ -157,7 +157,9 @@ export const store = {
     if (isV1(d)) {
       const map = legacyMaps[DEFAULT_SUBJECT] || { points: {}, questions: {} };
       const { subjectData, report } = migrateV1(d, null, map, DEFAULT_SUBJECT);
-      state = blankStore();
+      loadState();
+      subjectData.quiz = ensureSubject(DEFAULT_SUBJECT).quiz;
+      state.migrations ??= {};
       state.subjects[DEFAULT_SUBJECT] = subjectData;
       state.migrations = { [DEFAULT_SUBJECT]: { ...report, at: new Date().toISOString() } };
       lastMigrationReport = report;

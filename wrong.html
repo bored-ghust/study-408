@@ -20,7 +20,8 @@
 <footer id="foot"></footer>
 <script type="module">
 import { loadData, esc, footer, bindLeafClicks } from './app.js';
-import { store, LABEL } from './store.js';
+import { store } from './app.js';
+import { LABEL } from './store.js';
 
 const data = await loadData();
 document.getElementById('foot').innerHTML = footer(data);

@@ -50,10 +50,10 @@
 <footer id="foot"></footer>
 <script type="module">
 import { loadData, esc, footer } from './app.js';
-import { store } from './store.js';
+import { store, course } from './app.js';
 
 const data = await loadData();
-const QUES = await (await fetch('questions.json', { cache: 'no-cache' })).json();
+const QUES = (await course()).questions;
 document.getElementById('foot').innerHTML = footer(data);
 
 const chapterSel = document.getElementById('chapter');
