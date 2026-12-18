@@ -171,8 +171,9 @@ export function bindExportImport(root, refresh) {
         if (!f) return;
         try {
           if (!confirm("用备份覆盖当前知识点、复习计划和重练列表？")) return;
-          store.importJSON(await f.text());
-          alert('导入好了');
+          const res = store.importJSON(await f.text());
+          const n = res?.report?.unmappedCount || 0;
+          alert('导入好了' + (n ? '；其中 ' + n + ' 条无法映射的旧记录已保留在 unmapped 里' : ''));
           refresh && refresh();
         } catch (err) { alert('导入失败：' + err.message); }
       };

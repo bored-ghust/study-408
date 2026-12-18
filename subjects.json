@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "updated": "2026-12-19",
+ "subjects": [
+  {
+   "code": "ds",
+   "name": "数据结构",
+   "title": "408 数据结构",
+   "group": "408",
+   "status": "active",
+   "order": 1,
+   "data": "subjects/ds/data.json",
+   "questions": "subjects/ds/questions.json",
+   "legacyMap": "subjects/ds/legacy-map.json"
+  }
+ ]
+}
