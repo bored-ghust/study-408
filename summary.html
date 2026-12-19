@@ -24,7 +24,8 @@
 <footer id="foot"></footer>
 <script type="module">
 import { loadData, esc, footer, blockHTML } from './app.js';
-import { store, LABEL } from './store.js';
+import { store } from './app.js';
+import { LABEL } from './store.js';
 
 const data = await loadData();
 document.getElementById('foot').innerHTML = footer(data);
@@ -36,7 +37,7 @@ for (const c of data.chapters) {
     must += s.points.length;
   }
 }
-document.getElementById('sum').textContent = `8 章 · 必背 ${must} 条`;
+document.getElementById('sum').textContent = `${data.chapters.length} 章 · 必背 ${must} 条`;
 
 const html = data.chapters.map((c) => {
   const errs = c.sections.filter((s) => s.title.includes('易错'));

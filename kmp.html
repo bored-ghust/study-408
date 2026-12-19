@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KMP 手算 · 数据结构</title><link rel="stylesheet" href="style.css">
+</head><body>
+<header><h1>KMP 手算 <small>数据结构 / 串</small></h1>
+<nav class="tools"><a class="btn" href="index.html?subject=ds">学习中心</a><a class="btn" href="chapter.html?id=4#case-4.3">回看精讲</a></nav></header>
+<main>
+<div id="daily"><small>01　/　理解失配</small><h2>失配时，哪些字符可以直接复用？</h2>
+<p>模式串 ABABAC 在第 6 位失配。前五位 ABABA 的开头和结尾都是 ABA，所以已经匹配了新一轮的前三位。主串指针不动，改用模式串第 4 位比较。</p>
+<div class="align"><code><em>ABA</em>BA<span>×</span><br>AB<em>ABA</em><span>×</span><br>  <em>ABA</em>BAC</code></div>
+</div>
+<section class="lab"><h2>02　/　填出 next 数组</h2>
+<p>下标从 1 开始，next[1] = 0。求第 j 格时，只看前 j−1 个字符。找出最长相等真前后缀，长度加 1 即为下一次比较的位置。</p>
+<form id="patternForm"><label>模式串 <input id="pattern" required maxlength="12" pattern="[A-Za-z]{2,12}" title="2 至 12 个英文字母，区分大小写"></label>
+<button>生成题目</button> <button type="button" id="change">换一题</button></form>
+<p class="tip">支持 2 至 12 个英文字母，区分大小写。修改后请点生成题目。</p>
+<form id="solve"><div id="grid"></div><div class="tools"><button id="check">检查答案</button> <button type="button" id="hint">提示一格</button></div></form>
+<div id="feedback" role="status"></div>
+<details class="try"><summary>为什么不能把整个串当成前后缀？</summary><p>若保留全部 j−1 位，下一次仍比较第 j 位，会在同一位置反复失配。真前后缀必须短于原串，但允许重叠，例如 AAA 的最长相等真前后缀为 AA。</p></details>
+</section></main><script type="module" src="kmp.js"></script></body></html>

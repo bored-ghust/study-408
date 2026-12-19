@@ -50,23 +50,17 @@
 <footer id="foot"></footer>
 <script type="module">
 import { loadData, esc, footer } from './app.js';
-import { store } from './store.js';
+import { store, course } from './app.js';
 
 const data = await loadData();
-const QUES = await (await fetch('questions.json', { cache: 'no-cache' })).json();
+const QUES = (await course()).questions;
 document.getElementById('foot').innerHTML = footer(data);
 
 const chapterSel = document.getElementById('chapter');
 chapterSel.innerHTML = '<option value="0">全部章节</option>' +
   data.chapters.map((c) => `<option value="${c.id}">${esc(c.title)}（${QUES.filter((q) => q.chapter === c.id).length} 题）</option>`).join('');
 
-const QKEY = 'study408.quiz.v1';
-function loadQ() {
-  try { return JSON.parse(localStorage.getItem(QKEY)) || { got: 0, all: 0, wrong: [] }; }
-  catch (e) { return { got: 0, all: 0, wrong: [] }; }
-}
-function saveQ(d) { try { localStorage.setItem(QKEY, JSON.stringify(d)); } catch (e) {} }
-let stat = loadQ();
+let stat = store.quizStats();
 function paintScore() {
   document.getElementById('score').textContent = stat.all ? `累计 ${stat.got} / ${stat.all}（${Math.round(stat.got / stat.all * 100)}%）` : '';
 }
@@ -131,7 +125,7 @@ box.addEventListener('click', (e) => {
   stat.all++;
   if (right) stat.got++;
   else if (cur.point && !stat.wrong.includes(cur.point)) stat.wrong.push(cur.point);
-  saveQ(stat);
+  store.saveQuiz();
   paintScore();
 
   if (!right && cur.point) {
